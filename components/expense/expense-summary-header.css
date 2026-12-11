@@ -2,17 +2,18 @@
  * 지출 요약 영수증 헤더.
  *
  * 구조
- * - .expense-summary 는 `position: sticky; top: -PIN` 이라 스크롤하면 일반 콘텐츠처럼 올라가다가
- *   띠(.expense-summary-band) 높이만 남기고 멈춘다. 높이를 바꾸지 않으므로 레이아웃 계산이 없고,
- *   콘텐츠가 손가락과 1:1로 움직인다.
- * - 띠는 translateY 로 스크롤을 상쇄해 제자리에 붙잡는다.
+ * - .expense-summary(영수증 본체)는 일반 흐름이라 스크롤하면 콘텐츠처럼 그대로 올라간다.
+ *   높이를 바꾸지 않으므로 레이아웃 계산이 없고, 콘텐츠가 손가락과 1:1로 움직인다.
+ * - 띠(.expense-summary-band)는 높이 0짜리 `position: sticky; top: 0` 래퍼(.expense-summary-pin) 안에 있다.
+ *   브라우저가 직접 고정하므로 JS가 스크롤을 따라잡을 필요가 없다. (JS로 translateY 를 상쇄하면
+ *   스크롤이 메인 스레드와 따로 진행될 때 띠가 흔들린다.)
  * - 정산 스텁(.expense-summary-stub)은 천공선에서 떨어져 나가며 띠 아래로 말려 들어간다.
  *
  * 이 파일은 "펼친 상태(스크롤 0)"의 정적 스타일만 가진다. 스크롤에 따른 transform/opacity 는
  * ExpenseSummaryHeader.tsx 의 applySummaryProgress 가 data-part 요소에 직접 기록한다.
  * (CSS 변수로 전달하면 상속 때문에 숫자 애니메이션의 모든 자식 노드가 매 프레임 재계산된다.)
  *
- * PIN(124) = 펼친 영수증 높이(168) - 띠 높이(44). SUMMARY_PIN_DISTANCE 와 같아야 한다.
+ * 진행도 거리(124) = 펼친 영수증 높이(168) - 띠 높이(44). SUMMARY_PIN_DISTANCE 와 같아야 한다.
  */
 
 .expense-list-scroll {
@@ -22,26 +23,55 @@
   max-width: 100%;
 }
 
-.expense-summary {
+.expense-summary,
+.expense-summary-pin {
   --paper: #fff;
   --ground: #fff;
   --edge: rgb(15 23 42 / 0.08);
   --perforation: rgb(148 163 184 / 0.9);
-
-  position: sticky;
-  z-index: 30;
-  background: var(--ground);
 }
 
-.dark .expense-summary {
+.dark .expense-summary,
+.dark .expense-summary-pin {
   --paper: #0f172a;
   --ground: #020617;
   --edge: rgb(255 255 255 / 0.1);
 }
 
+.expense-summary {
+  background: var(--ground);
+}
+
+/* 모션 줄이기: 펼친 영수증을 접지 않고 그대로 상단에 고정한다. */
+.expense-summary[data-motion="reduced"] {
+  position: sticky;
+  top: 0;
+  z-index: 29;
+}
+
+/* 띠를 고정하는 높이 0짜리 래퍼. 일반 흐름의 맨 앞에 있어 공간을 차지하지 않는다. */
+.expense-summary-pin {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 0;
+  pointer-events: none;
+}
+
 /* 로딩 스켈레톤은 스크롤 컨테이너 밖이라 고정하지 않는다. */
-.expense-summary[data-static] {
+.expense-summary-pin[data-static] {
   position: relative;
+}
+
+/* 접힌 띠 뒤로 지나가는 목록이 비치지 않게 가리는 바탕. 띠가 자리 잡는 만큼 드러난다. */
+.expense-summary-ground {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 58px;
+  background: var(--ground);
+  opacity: 0;
 }
 
 .expense-summary-sheet {
@@ -115,6 +145,7 @@
   mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / 10px 100%;
   opacity: 0;
   pointer-events: none;
+  will-change: opacity;
 }
 
 .expense-summary-settle-copy {
@@ -146,13 +177,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 띠: 스크롤을 상쇄해 제자리에 붙는다. */
+/* 띠: 영수증 윗부분(8px 안쪽) 위에 겹쳐 있고, 스크롤하면 sticky 래퍼가 그대로 붙잡는다. */
 .expense-summary-band {
   position: absolute;
-  inset: 0 0 auto;
+  top: 8px;
+  right: 16px;
+  left: 16px;
   z-index: 4;
   height: 44px;
-  will-change: transform;
 }
 
 /* 띠의 종이: 접히는 동안 서서히 드러나 윗부분 영수증과 자연스럽게 바통을 넘긴다. */
@@ -165,6 +197,7 @@
   border-radius: 16px 16px 0 0;
   filter: drop-shadow(0 1px 0 var(--edge)) drop-shadow(0 8px 8px rgb(15 23 42 / 0.06));
   opacity: 0;
+  will-change: opacity;
 }
 
 .expense-summary-band-chrome::after {
@@ -241,12 +274,12 @@
   white-space: nowrap;
 }
 
-/* 날짜 그룹 헤더는 접힌 띠(58px) 바로 아래에 붙는다. */
+/* 날짜 그룹 헤더는 접힌 띠(바탕 58px) 바로 아래에 붙는다. 틈이 있으면 지나가는 행이 비친다. */
 .expense-day-header {
-  top: 66px;
+  top: 58px;
 }
 
-/* 모션 줄이기: 헤더를 접지 않고 펼친 채로 고정한다. */
+/* 모션 줄이기: 헤더를 접지 않고 펼친 채로(182px) 고정한다. */
 .expense-list-scroll:has(.expense-summary[data-motion="reduced"]) .expense-day-header {
-  top: 190px;
+  top: 182px;
 }

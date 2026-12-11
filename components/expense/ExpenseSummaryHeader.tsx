@@ -49,8 +49,8 @@ function applySummaryProgress(parts: SummaryParts, scrollY: number) {
   });
   each("teeth", (element) => { element.style.opacity = num(q); });
 
-  // 띠: 스크롤을 상쇄해 제자리에 붙는다.
-  each("band", (element) => { element.style.transform = `translate3d(0, ${num(scrollY)}px, 0)`; });
+  // 띠 자체는 sticky 래퍼가 브라우저 레벨에서 고정한다. 여기서는 종이 질감과 바탕만 서서히 드러낸다.
+  each("ground", (element) => { element.style.opacity = num(p); });
   each("chrome", (element) => { element.style.opacity = num(p); });
   each("brand", (element) => { element.style.opacity = num(Math.max(0, 1 - p * 4)); });
   each("chip", (element) => { element.style.opacity = num(clamp01((p - 0.45) * 2)); });
@@ -70,7 +70,7 @@ interface ExpenseSummaryHeaderProps {
 export function ExpenseSummaryHeader({ expenses, scrollRef, scrollTrackingEnabled = true }: ExpenseSummaryHeaderProps) {
   const summary = useMemo(() => summarizeExpenses(expenses), [expenses]);
   const reduceMotion = useReducedMotion();
-  const headerRef = useRef<HTMLElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const partsRef = useRef<SummaryParts>(new Map());
   const scrollYRef = useRef(0);
 
@@ -86,7 +86,7 @@ export function ExpenseSummaryHeader({ expenses, scrollRef, scrollTrackingEnable
   // 정산 칩처럼 조건부로 그려지는 조각이 생기거나 사라질 때를 위해, 렌더 직후 조각을 다시 모으고 현재 진행도를 적용한다.
   useLayoutEffect(() => {
     const parts: SummaryParts = new Map();
-    headerRef.current?.querySelectorAll<HTMLElement>("[data-part]").forEach((element) => {
+    rootRef.current?.querySelectorAll<HTMLElement>("[data-part]").forEach((element) => {
       const name = element.dataset.part ?? "";
       parts.set(name, [...(parts.get(name) ?? []), element]);
     });
@@ -97,44 +97,12 @@ export function ExpenseSummaryHeader({ expenses, scrollRef, scrollTrackingEnable
   const settlement = summary.settlement;
 
   return (
-    <header
-      ref={headerRef}
-      aria-label="여행 지출 요약"
-      className="expense-summary mx-auto w-full max-w-lg px-4 pb-1.5 pt-2"
-      data-motion={reduceMotion ? "reduced" : undefined}
-      style={{ top: reduceMotion ? 0 : -SUMMARY_PIN_DISTANCE }}
-    >
-      <div className="expense-summary-sheet font-mono text-slate-900 dark:text-slate-100">
-        <div className="expense-summary-top" data-part="top">
-          <p className="expense-summary-local tabular-nums text-slate-500" data-part="local">
-            <AnimatedLocal value={summary.totalLocal} />
-          </p>
-        </div>
-        <span aria-hidden className="expense-summary-notch expense-summary-notch-left" data-part="notch" />
-        <span aria-hidden className="expense-summary-notch expense-summary-notch-right" data-part="notch" />
-
-        <div className="expense-summary-stub" data-part="stub">
-          <span aria-hidden className="expense-summary-stub-teeth" data-part="teeth" />
-          <p className="expense-summary-settle-copy text-slate-400">Current Settlement</p>
-          <div className="expense-summary-settle-row">
-            {settlement ? (
-              <>
-                <div className="flex items-center gap-1.5 text-[11px] font-extrabold">
-                  <SettlementPerson person={settlement.from} />
-                  <SettlementArrow animated={!reduceMotion} />
-                  <SettlementPerson person={settlement.to} />
-                </div>
-                <p className="expense-summary-settle-krw">
-                  <AnimatedKrw value={settlement.amount} />
-                </p>
-              </>
-            ) : (
-              <p className="font-sans text-[11px] font-bold text-slate-500">정산할 금액이 없어요</p>
-            )}
-          </div>
-        </div>
-
-        <div className="expense-summary-band" data-part="band">
+    // display: contents 루트는 박스를 만들지 않아, 아래 두 조각이 모두 스크롤 컨테이너의 직계 자식처럼 동작한다.
+    // (띠의 sticky 가 목록 전체 길이에 걸쳐 유지되려면 그래야 한다.)
+    <div ref={rootRef} style={{ display: "contents" }}>
+      <div className="expense-summary-pin mx-auto w-full max-w-lg font-mono text-slate-900 dark:text-slate-100">
+        <div aria-hidden className="expense-summary-ground" data-part="ground" />
+        <div className="expense-summary-band">
           <div aria-hidden className="expense-summary-band-chrome" data-part="chrome" />
           <div className="expense-summary-band-row">
             <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-sky-700 dark:bg-white/10 dark:text-sky-300">
@@ -163,7 +131,44 @@ export function ExpenseSummaryHeader({ expenses, scrollRef, scrollTrackingEnable
           </p>
         </div>
       </div>
-    </header>
+
+      <header
+        aria-label="여행 지출 요약"
+        className="expense-summary mx-auto w-full max-w-lg px-4 pb-1.5 pt-2"
+        data-motion={reduceMotion ? "reduced" : undefined}
+      >
+        <div className="expense-summary-sheet font-mono text-slate-900 dark:text-slate-100">
+          <div className="expense-summary-top" data-part="top">
+            <p className="expense-summary-local tabular-nums text-slate-500" data-part="local">
+              <AnimatedLocal value={summary.totalLocal} />
+            </p>
+          </div>
+          <span aria-hidden className="expense-summary-notch expense-summary-notch-left" data-part="notch" />
+          <span aria-hidden className="expense-summary-notch expense-summary-notch-right" data-part="notch" />
+
+          <div className="expense-summary-stub" data-part="stub">
+            <span aria-hidden className="expense-summary-stub-teeth" data-part="teeth" />
+            <p className="expense-summary-settle-copy text-slate-400">Current Settlement</p>
+            <div className="expense-summary-settle-row">
+              {settlement ? (
+                <>
+                  <div className="flex items-center gap-1.5 text-[11px] font-extrabold">
+                    <SettlementPerson person={settlement.from} />
+                    <SettlementArrow animated={!reduceMotion} />
+                    <SettlementPerson person={settlement.to} />
+                  </div>
+                  <p className="expense-summary-settle-krw">
+                    <AnimatedKrw value={settlement.amount} />
+                  </p>
+                </>
+              ) : (
+                <p className="font-sans text-[11px] font-bold text-slate-500">정산할 금액이 없어요</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
+    </div>
   );
 }
 

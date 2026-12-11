@@ -48,30 +48,8 @@ function ExpenseDayGroupSkeleton({ rows, fill, bordered }: { rows: number; fill?
 
 function ExpenseSummarySkeleton() {
   return (
-    <header aria-hidden="true" className="expense-summary mx-auto w-full max-w-lg shrink-0 px-4 pb-1.5 pt-2" data-static="">
-      <div className="expense-summary-sheet font-mono text-slate-900 dark:text-slate-100">
-        <div className="expense-summary-top">
-          <div className="expense-summary-local">
-            <Skeleton className="h-3.5 w-20 rounded-full" />
-          </div>
-        </div>
-        <span aria-hidden className="expense-summary-notch expense-summary-notch-left" />
-        <span aria-hidden className="expense-summary-notch expense-summary-notch-right" />
-
-        <div className="expense-summary-stub">
-          <div className="expense-summary-settle-copy">
-            <Skeleton className="h-2 w-24 rounded-full" />
-          </div>
-          <div className="expense-summary-settle-row">
-            <div className="flex items-center gap-1.5">
-              <Skeleton className="size-4 rounded-full" />
-              <Skeleton className="h-3 w-3 rounded-full" />
-              <Skeleton className="size-4 rounded-full" />
-            </div>
-            <Skeleton className="h-4 w-16 rounded-md" />
-          </div>
-        </div>
-
+    <div aria-hidden="true" className="contents">
+      <div className="expense-summary-pin mx-auto w-full max-w-lg font-mono text-slate-900 dark:text-slate-100" data-static="">
         <div className="expense-summary-band">
           <div className="expense-summary-band-row">
             <Skeleton className="size-7 shrink-0 rounded-lg" />
@@ -86,7 +64,33 @@ function ExpenseSummarySkeleton() {
           </div>
         </div>
       </div>
-    </header>
+
+      <div className="expense-summary mx-auto w-full max-w-lg shrink-0 px-4 pb-1.5 pt-2">
+        <div className="expense-summary-sheet font-mono text-slate-900 dark:text-slate-100">
+          <div className="expense-summary-top">
+            <div className="expense-summary-local">
+              <Skeleton className="h-3.5 w-20 rounded-full" />
+            </div>
+          </div>
+          <span aria-hidden className="expense-summary-notch expense-summary-notch-left" />
+          <span aria-hidden className="expense-summary-notch expense-summary-notch-right" />
+
+          <div className="expense-summary-stub">
+            <div className="expense-summary-settle-copy">
+              <Skeleton className="h-2 w-24 rounded-full" />
+            </div>
+            <div className="expense-summary-settle-row">
+              <div className="flex items-center gap-1.5">
+                <Skeleton className="size-4 rounded-full" />
+                <Skeleton className="h-3 w-3 rounded-full" />
+                <Skeleton className="size-4 rounded-full" />
+              </div>
+              <Skeleton className="h-4 w-16 rounded-md" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
