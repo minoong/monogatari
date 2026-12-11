@@ -48,56 +48,51 @@ function ExpenseDayGroupSkeleton({ rows, fill, bordered }: { rows: number; fill?
 
 function ExpenseSummarySkeleton() {
   return (
-    <header aria-hidden="true" className="sticky top-0 z-30 mx-auto w-full max-w-lg shrink-0 bg-white px-4 pb-1.5 pt-2 dark:bg-slate-950">
-      <article className="expense-summary-article relative shadow-[0_10px_28px_-18px_rgba(15,23,42,0.28)]">
-        <div className="expense-summary-canvas font-mono text-slate-900 dark:text-slate-100">
-          <div className="expense-summary-brand">
-            <Skeleton className="size-7 shrink-0 rounded-lg" />
-            <div className="min-w-0 space-y-1.5">
+    <div aria-hidden="true" className="contents">
+      <div className="expense-summary-pin mx-auto w-full max-w-lg font-mono text-slate-900 dark:text-slate-100" data-static="">
+        <div className="expense-summary-band">
+          <div className="expense-summary-band-row">
+            <div className="expense-summary-brand-text space-y-1.5">
               <Skeleton className="h-2 w-24 rounded-full" />
               <Skeleton className="h-3.5 w-14 rounded-full" />
             </div>
-          </div>
-
-          <div className="expense-summary-count">
             <Skeleton className="h-3.5 w-8 rounded-full" />
           </div>
-
-          <div className="expense-summary-bar">
-            <div className="expense-summary-amount-row">
-              <span aria-hidden className="expense-summary-spacer-start" />
-              <Skeleton className="h-8 w-36 rounded-lg" />
-              <span aria-hidden className="expense-summary-spacer-end" />
-            </div>
+          <div className="expense-summary-icon">
+            <Skeleton className="size-7 rounded-lg" />
           </div>
-
-          <div className="expense-summary-thb">
-            <Skeleton className="mx-auto h-3.5 w-20 rounded-full" />
-          </div>
-
-          <div aria-hidden className="expense-summary-perforation">
-            <span className="expense-summary-notch expense-summary-notch-left" />
-            <span className="expense-summary-perforation-line" />
-            <span className="expense-summary-notch expense-summary-notch-right" />
-          </div>
-
-          <div className="expense-summary-settle-copy">
-            <Skeleton className="h-2 w-24 rounded-full" />
-          </div>
-
-          <div className="expense-summary-cluster">
-            <span aria-hidden className="expense-summary-cluster-lead" />
-            <div className="expense-summary-avatars">
-              <Skeleton className="size-4 rounded-full" />
-              <Skeleton className="h-3 w-3 rounded-full" />
-              <Skeleton className="size-4 rounded-full" />
-            </div>
-            <span aria-hidden className="expense-summary-cluster-gap" />
-            <Skeleton className="h-4 w-16 rounded-md" />
+          <div className="expense-summary-amount">
+            <Skeleton className="h-8 w-36 rounded-lg" />
           </div>
         </div>
-      </article>
-    </header>
+      </div>
+
+      <div className="expense-summary mx-auto w-full max-w-lg shrink-0 px-4 pb-1.5 pt-2">
+        <div className="expense-summary-sheet font-mono text-slate-900 dark:text-slate-100">
+          <div className="expense-summary-top">
+            <div className="expense-summary-local">
+              <Skeleton className="h-3.5 w-20 rounded-full" />
+            </div>
+          </div>
+          <span aria-hidden className="expense-summary-notch expense-summary-notch-left" />
+          <span aria-hidden className="expense-summary-notch expense-summary-notch-right" />
+
+          <div className="expense-summary-stub">
+            <div className="expense-summary-settle-copy">
+              <Skeleton className="h-2 w-24 rounded-full" />
+            </div>
+            <div className="expense-summary-settle-row">
+              <div className="flex items-center gap-1.5">
+                <Skeleton className="size-4 rounded-full" />
+                <Skeleton className="h-3 w-3 rounded-full" />
+                <Skeleton className="size-4 rounded-full" />
+              </div>
+              <Skeleton className="h-4 w-16 rounded-md" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
