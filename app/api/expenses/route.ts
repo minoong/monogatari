@@ -70,6 +70,19 @@ const money = (value: unknown, fractionDigits: number, allowZero = false) => {
   return rounded;
 };
 
+/**
+ * 1단위당 원화 환율. 소수 6자리까지만 허용하고, 부동소수점 오차(8.2009 * 1e6 = 8200900.000000001)는 허용한다.
+ * 허용하지 않는 값이면 undefined, 통과하면 6자리로 정규화한 값을 돌려준다.
+ */
+const exchangeRate = (value: unknown) => {
+  const number = typeof value === "number" || typeof value === "string" ? Number(value) : Number.NaN;
+  if (!Number.isFinite(number) || number <= 0) return undefined;
+  const scaled = number * 1_000_000;
+  if (Math.abs(scaled - Math.round(scaled)) > 1e-6) return undefined;
+  const rounded = Math.round(scaled) / 1_000_000;
+  return rounded > 0 ? rounded : undefined;
+};
+
 const integerMoney = (value: unknown, optional = false) => {
   if (optional && (value == null || value === "")) return null;
   const number = Number(value);
@@ -86,7 +99,7 @@ const parseInput = (body: Record<string, unknown>, trip: TripConfig) => {
   const merchant = optionalText(body.merchant, 100);
   const memo = optionalText(body.memo, 500);
   const amountLocal = money(body.amount_local, digits);
-  const rate = Number(body.exchange_rate_krw_per_unit);
+  const rate = exchangeRate(body.exchange_rate_krw_per_unit);
   const actualKrw = integerMoney(body.actual_amount_krw, true);
   const rateDate = typeof body.exchange_rate_date === "string" && isRealDate(body.exchange_rate_date) ? body.exchange_rate_date : null;
   const payer = body.payer;
@@ -96,9 +109,10 @@ const parseInput = (body: Record<string, unknown>, trip: TripConfig) => {
   const minuLocal = shares ? money(shares.minu, digits, true) : undefined;
   const paths = Array.isArray(body.image_paths) ? body.image_paths : null;
 
+  if (rate === undefined) return { error: "환율을 확인해 주세요. 소수점 6자리까지 입력할 수 있어요." } as const;
+
   if (!purchasedAt || !itemName || customCategory === undefined || merchant === undefined || memo === undefined || !isExpenseCategory(body.category)
-    || !isExpensePaymentMethod(body.payment_method) || amountLocal === undefined || !Number.isFinite(rate) || rate <= 0
-    || Math.round(rate * 1_000_000) !== rate * 1_000_000 || actualKrw === undefined || !rateDate
+    || !isExpensePaymentMethod(body.payment_method) || amountLocal === undefined || actualKrw === undefined || !rateDate
     || !isExpensePerson(payer) || !participants || participants.length < 1 || participants.length > 2
     || participants.some((person) => !isExpensePerson(person)) || new Set(participants).size !== participants.length
     || gahyunLocal === undefined || minuLocal === undefined || !paths || paths.length > 5
