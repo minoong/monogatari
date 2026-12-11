@@ -52,12 +52,14 @@ function ExpenseSummarySkeleton() {
       <div className="expense-summary-pin mx-auto w-full max-w-lg font-mono text-slate-900 dark:text-slate-100" data-static="">
         <div className="expense-summary-band">
           <div className="expense-summary-band-row">
-            <Skeleton className="size-7 shrink-0 rounded-lg" />
             <div className="expense-summary-brand-text space-y-1.5">
               <Skeleton className="h-2 w-24 rounded-full" />
               <Skeleton className="h-3.5 w-14 rounded-full" />
             </div>
             <Skeleton className="h-3.5 w-8 rounded-full" />
+          </div>
+          <div className="expense-summary-icon">
+            <Skeleton className="size-7 rounded-lg" />
           </div>
           <div className="expense-summary-amount">
             <Skeleton className="h-8 w-36 rounded-lg" />

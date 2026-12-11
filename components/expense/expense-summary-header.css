@@ -93,7 +93,8 @@
 .expense-summary-local {
   position: absolute;
   top: 87px;
-  left: 16px;
+  /* 큰 금액의 첫 글자와 맞춘다(아이콘 28px + 간격 8px 만큼 안쪽). */
+  left: 52px;
   right: 16px;
   font-size: 13px;
   font-weight: 700;
@@ -252,7 +253,18 @@
   color: #64748b;
 }
 
-/* 총 지출 금액: 펼침에서는 영수증 가운데 큰 숫자(아래로 46px), 접히면 띠 왼쪽의 작은 숫자. */
+/*
+ * 지갑 아이콘과 총 지출 금액: 펼침에서는 영수증 가운데(띠 행보다 46px 아래)에 아이콘 + 큰 숫자로 나란히 있고,
+ * 접히면 같은 x 위치 그대로 띠 행으로 수직으로 올라가 작은 숫자가 된다. 둘이 겹치지 않으므로 경로가 곧다.
+ */
+.expense-summary-icon {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  transform: translate3d(0, 46px, 0);
+  will-change: transform;
+}
+
 .expense-summary-amount {
   position: absolute;
   top: 0;
@@ -261,7 +273,7 @@
   height: 44px;
   align-items: center;
   transform-origin: left center;
-  transform: translate3d(0, 46px, 0);
+  transform: translate3d(36px, 46px, 0);
   will-change: transform;
 }
 

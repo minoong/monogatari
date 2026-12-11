@@ -21,6 +21,9 @@ const SETTLE_DISTANCE = 76;
 /** 정산 스텁이 찢기기 시작하는 스크롤 위치와, 다 떨어져 나가는 데 걸리는 거리(px). */
 const TEAR_START = 14;
 const TEAR_DISTANCE = 70;
+/** 펼친 상태에서 아이콘·총액 행이 띠 행보다 아래로 내려가 있는 거리(px)와, 총액이 아이콘 오른쪽으로 비켜 있는 거리(px). */
+const ICON_AMOUNT_RISE = 46;
+const AMOUNT_OFFSET_X = 36;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const smoothstep = (value: number) => value * value * (3 - 2 * value);
@@ -55,9 +58,10 @@ function applySummaryProgress(parts: SummaryParts, scrollY: number) {
   each("brand", (element) => { element.style.opacity = num(Math.max(0, 1 - p * 4)); });
   each("chip", (element) => { element.style.opacity = num(clamp01((p - 0.45) * 2)); });
 
-  // 총액: 가로 이동을 세로 이동보다 먼저 끝내 지갑 아이콘 위를 지나가지 않게 한다.
+  // 지갑 아이콘과 총액은 같은 진행도로 수직으로만 올라간다. (아이콘이 금액 바로 왼쪽에 있어 서로 겹치지 않는다.)
+  each("icon", (element) => { element.style.transform = `translate3d(0, ${num((1 - p) * ICON_AMOUNT_RISE)}px, 0)`; });
   each("amount", (element) => {
-    element.style.transform = `translate3d(${num(Math.min(1, p * 2.2) * 36)}px, ${num((1 - p) * 46)}px, 0) scale(${num(1 - p * 0.44)})`;
+    element.style.transform = `translate3d(${AMOUNT_OFFSET_X}px, ${num((1 - p) * ICON_AMOUNT_RISE)}px, 0) scale(${num(1 - p * 0.44)})`;
   });
 }
 
@@ -104,10 +108,14 @@ export function ExpenseSummaryHeader({ expenses, scrollRef, scrollTrackingEnable
         <div aria-hidden className="expense-summary-ground" data-part="ground" />
         <div className="expense-summary-band">
           <div aria-hidden className="expense-summary-band-chrome" data-part="chrome" />
+          <span
+            aria-hidden
+            className="expense-summary-icon grid size-7 place-items-center rounded-lg bg-slate-100 text-sky-700 dark:bg-white/10 dark:text-sky-300"
+            data-part="icon"
+          >
+            <WalletIcon aria-hidden="true" size={14} />
+          </span>
           <div className="expense-summary-band-row">
-            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-sky-700 dark:bg-white/10 dark:text-sky-300">
-              <WalletIcon aria-hidden="true" size={14} />
-            </span>
             <div className="expense-summary-brand-text" data-part="brand">
               <p className="truncate text-[9px] font-bold uppercase leading-[11px] tracking-[0.22em] text-slate-400">
                 Monogatari Trip Ledger
